@@ -1,0 +1,289 @@
+<!doctype html>
+
+<html lang="ta">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>என் Photo & Video Gallery</title>
+  <style>
+    :root{--bg:#0b1220;--panel:#0f172a;--card:#0f1528;--text:#e5e7eb;--muted:#9aa4b2;--brand:#22c55e;--line:#1f2937}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;line-height:1.6;background:linear-gradient(180deg,#08111e,#0b1220);color:var(--text)}
+    header{position:sticky;top:0;background:rgba(11,18,32,.7);backdrop-filter:blur(10px);border-bottom:1px solid #101826;z-index:10}
+    .wrap{max-width:1100px;margin:auto;padding:0 16px}
+    .nav{display:flex;align-items:center;justify-content:space-between;padding:12px 0}
+    .brand{display:flex;gap:10px;align-items:center;font-weight:800}
+    .logo{width:36px;height:36px;border-radius:10px;background:conic-gradient(from 180deg,var(--brand),#06b6d4,#8b5cf6)}
+    .menu{display:flex;gap:14px;flex-wrap:wrap}
+    .menu a{color:var(--muted);text-decoration:none;font-weight:700}
+    .menu a:hover{color:#fff}
+    .btn{appearance:none;border:1px solid #213047;background:#0e1628;color:#fff;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer}
+    .btn.primary{background:linear-gradient(135deg,var(--brand),#16a34a);border-color:transparent}
+    .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}}
+    .card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:18px}
+    h1{font-size:clamp(26px,4vw,44px);line-height:1.15;margin:14px 0}
+    h2{margin:8px 0 12px}
+    label{display:block;margin:8px 0 4px;color:var(--muted)}
+    input,textarea{width:100%;padding:10px 12px;border-radius:12px;border:1px solid #223047;background:#0c1426;color:#e5e7eb}
+    textarea{min-height:80px}
+    .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+    .item{background:#0c1324;border:1px solid #182138;border-radius:16px;overflow:hidden}
+    .item img{width:100%;height:180px;object-fit:cover;display:block}
+    .item video{width:100%;height:180px;display:block}
+    .item .cap{padding:10px;font-size:14px;color:var(--muted)}
+    .muted{color:var(--muted)}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .hide{display:none}
+    footer{border-top:1px solid #101826;margin-top:28px}
+    .foot{padding:22px 0;color:var(--muted);font-size:14px}
+    .danger{border-color:#ef4444;color:#ef4444;background:rgba(239,68,68,.1)}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="brand"><div class="logo"></div> என் Gallery</div>
+      <nav class="menu">
+        <a href="#gallery">Gallery</a>
+        <a href="#bio">Biography</a>
+        <a href="#admin">Admin</a>
+      </nav>
+    </div>
+  </header>  <main class="wrap">
+    <section class="grid">
+      <div class="card">
+        <h1>Photo & Video Collection + Biography</h1>
+        <p class="muted">இது single‑file app. Free hosting-ல (Netlify/GitHub Pages) போடலாம். Media upload/biography edit செய்ய *login* அவசியம்.
+        Backend = Firebase (Auth + Firestore + Storage). Visitors எல்லோரும் view செய்யலாம்.</p>
+        <div id="bio" class="card" style="margin-top:12px">
+          <h2>Biography</h2>
+          <div class="row">
+            <img id="bioPhoto" alt="bio" style="width:90px;height:90px;object-fit:cover;border-radius:14px;border:1px solid #182138"/>
+            <div>
+              <div id="bioName" style="font-weight:800;font-size:18px">—</div>
+              <div id="bioAbout" class="muted">—</div>
+            </div>
+          </div>
+        </div>
+      </div><div class="card" id="auth">
+    <h2>Admin Login</h2>
+    <label>Email</label>
+    <input id="email" type="email" placeholder="you@example.com"/>
+    <label>Password</label>
+    <input id="password" type="password" placeholder="••••••••"/>
+    <div class="row" style="margin-top:8px">
+      <button class="btn primary" id="btnLogin">Login</button>
+      <button class="btn" id="btnSignup">Sign up</button>
+      <button class="btn" id="btnLogout">Logout</button>
+    </div>
+    <div id="me" class="muted" style="margin-top:6px">User: —</div>
+  </div>
+</section>
+
+<section id="admin" class="grid" style="margin-top:16px">
+  <div class="card">
+    <h2>Upload — Photos</h2>
+    <label>Title</label>
+    <input id="imgTitle" placeholder="Beach sunset"/>
+    <label>Choose image</label>
+    <input id="imgFile" type="file" accept="image/*"/>
+    <div class="row" style="margin-top:8px">
+      <button class="btn primary" id="btnUploadImg">Upload Image</button>
+    </div>
+    <div id="imgMsg" class="muted"></div>
+  </div>
+  <div class="card">
+    <h2>Upload — Videos</h2>
+    <label>Title</label>
+    <input id="vidTitle" placeholder="My trip"/>
+    <label>Choose video (small)</label>
+    <input id="vidFile" type="file" accept="video/*"/>
+    <div class="muted">அல்லது YouTube link embed செய்யலாம் ↓</div>
+    <label>YouTube URL</label>
+    <input id="ytUrl" placeholder="https://www.youtube.com/watch?v=..."/>
+    <div class="row" style="margin-top:8px">
+      <button class="btn primary" id="btnUploadVid">Upload Video</button>
+      <button class="btn" id="btnAddYt">Add YouTube</button>
+    </div>
+    <div id="vidMsg" class="muted"></div>
+  </div>
+</section>
+
+<section class="card" style="margin-top:16px">
+  <h2>Edit Biography (Admin)</h2>
+  <label>Name</label>
+  <input id="inName"/>
+  <label>About</label>
+  <textarea id="inAbout" placeholder="Short bio in Tamil..."></textarea>
+  <label>Photo (square)</label>
+  <input id="bioFile" type="file" accept="image/*"/>
+  <div class="row" style="margin-top:8px">
+    <button class="btn primary" id="btnSaveBio">Save Biography</button>
+  </div>
+  <div class="muted">Note: Edit/Upload செய்ய login தேவை. Visitors read-only.</div>
+</section>
+
+<section id="gallery" class="card" style="margin-top:16px">
+  <h2>Gallery</h2>
+  <div id="list" class="gallery"></div>
+  <div class="row" style="margin-top:10px">
+    <button class="btn" id="btnReload">Reload</button>
+  </div>
+</section>
+
+  </main>  <footer>
+    <div class="wrap foot">© <span id="year"></span> உங்கள் பெயர் • Free hosting + Firebase</div>
+  </footer>  <!-- Firebase SDKs (v10+ modular) -->  <script type="module">
+    // 🔧 1) இங்கே உங்கள் Firebase config paste செய்யவும் (Project settings → SDK setup & config → Web App)
+  const firebaseConfig = {
+  apiKey: "AIzaSyAW4P9_2hx7Np-q1q3ivwe0bb9w_riLzqM",
+  authDomain: "my-website-76492.firebaseapp.com",
+  projectId: "my-website-76492",
+  storageBucket: "my-website-76492.firebasestorage.app",
+  messagingSenderId: "881633394255",
+  appId: "1:881633394255:web:1833069b668c0d6df2b43a",
+  measurementId: "G-L4JGZWRJMB"
+};
+
+    // ---- Firebase imports ----
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-auth.js";
+    import { getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore.js";
+    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-storage.js";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    const $ = (id)=>document.getElementById(id);
+    const toast = (el,msg)=>{ el.textContent = msg; setTimeout(()=> el.textContent = "", 3500); };
+
+    // UI bits
+    $("year").textContent = new Date().getFullYear();
+
+    // ---- Auth ----
+    $("btnLogin").onclick = async ()=>{
+      const email = $("email").value.trim();
+      const pass = $("password").value.trim();
+      await signInWithEmailAndPassword(auth,email,pass);
+    };
+    $("btnSignup").onclick = async ()=>{
+      const email = $("email").value.trim();
+      const pass = $("password").value.trim();
+      await createUserWithEmailAndPassword(auth,email,pass);
+    };
+    $("btnLogout").onclick = ()=> signOut(auth);
+
+    onAuthStateChanged(auth,(user)=>{
+      $("me").textContent = user? User: ${user.email}: "User: —";
+      const adminSections = ["admin", "btnSaveBio", "btnUploadImg", "btnUploadVid", "btnAddYt"];
+      adminSections.forEach(id=>{
+        const el = document.getElementById(id);
+        if(!el) return;
+        el.toggleAttribute("disabled", !user);
+      })
+    });
+
+    // ---- Upload Image ----
+    $("btnUploadImg").onclick = async ()=>{
+      const user = auth.currentUser; if(!user){ toast($("imgMsg"),"Login first"); return; }
+      const file = $("imgFile").files[0]; if(!file){ toast($("imgMsg"),"Choose an image"); return; }
+      const title = $("imgTitle").value || file.name;
+      const path = images/${Date.now()}_${file.name};
+      const r = ref(storage, path);
+      await uploadBytes(r, file, { contentType:file.type });
+      const url = await getDownloadURL(r);
+      await addDoc(collection(db, "media"), { type:"image", title, url, createdAt: serverTimestamp(), uid:user.uid });
+      $("imgFile").value = ""; $("imgTitle").value = "";
+      toast($("imgMsg"),"Image uploaded ✅");
+      loadGallery();
+    };
+
+    // ---- Upload Video ----
+    $("btnUploadVid").onclick = async ()=>{
+      const user = auth.currentUser; if(!user){ toast($("vidMsg"),"Login first"); return; }
+      const file = $("vidFile").files[0]; if(!file){ toast($("vidMsg"),"Choose a video or add YouTube URL"); return; }
+      const title = $("vidTitle").value || file.name;
+      const path = videos/${Date.now()}_${file.name};
+      const r = ref(storage, path);
+      await uploadBytes(r, file, { contentType:file.type });
+      const url = await getDownloadURL(r);
+      await addDoc(collection(db, "media"), { type:"video", title, url, createdAt: serverTimestamp(), uid:user.uid });
+      ["vidFile","vidTitle"].forEach(id=> $(id).value = "");
+      toast($("vidMsg"),"Video uploaded ✅");
+      loadGallery();
+    };
+
+    // ---- Add YouTube link ----
+    $("btnAddYt").onclick = async ()=>{
+      const user = auth.currentUser; if(!user){ toast($("vidMsg"),"Login first"); return; }
+      const raw = $("ytUrl").value.trim(); if(!raw){ toast($("vidMsg"),"Paste a YouTube URL"); return; }
+      const id = (raw.match(/[?&]v=([\w-]{11})/) || raw.match(/youtu\.be\/([\w-]{11})/) || [])[1];
+      if(!id){ toast($("vidMsg"),"Invalid YouTube URL"); return; }
+      const title = $("vidTitle").value || "YouTube";
+      await addDoc(collection(db, "media"), { type:"youtube", title, url:id, createdAt: serverTimestamp(), uid:user.uid });
+      ["ytUrl","vidTitle"].forEach(id=> $(id).value = "");
+      toast($("vidMsg"),"YouTube link added ✅");
+      loadGallery();
+    };
+
+    // ---- Biography load/save ----
+    async function loadBio(){
+      const snap = await getDoc(doc(db, "settings", "bio"));
+      const d = snap.exists()? snap.data(): { name:"உங்கள் பெயர்", about:"சுருக்கமான bio.", photo:"" };
+      $("bioName").textContent = d.name || "—";
+      $("bioAbout").textContent = d.about || "—";
+      $("bioPhoto").src = d.photo || "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=300&auto=format&fit=crop&q=60";
+      $("inName").value = d.name || "";
+      $("inAbout").value = d.about || "";
+    }
+
+    $("btnSaveBio").onclick = async ()=>{
+      const user = auth.currentUser; if(!user){ alert("Login first"); return; }
+      let photoUrl = $("bioPhoto").src;
+      const file = $("bioFile").files[0];
+      if(file){
+        const path = bio/${Date.now()}_${file.name};
+        const r = ref(storage, path);
+        await uploadBytes(r, file, { contentType:file.type });
+        photoUrl = await getDownloadURL(r);
+      }
+      await setDoc(doc(db, "settings","bio"), {
+        name: $("inName").value.trim(),
+        about: $("inAbout").value.trim(),
+        photo: photoUrl,
+        updatedAt: serverTimestamp()
+      });
+      await loadBio();
+      alert("Biography saved ✅");
+    };
+
+    // ---- Gallery list ----
+    async function loadGallery(){
+      const q = query(collection(db, "media"), orderBy("createdAt","desc"));
+      const snap = await getDocs(q);
+      const list = $("list"); list.innerHTML = "";
+      snap.forEach(docu=>{
+        const m = docu.data();
+        const div = document.createElement('div');
+        div.className = 'item';
+        if(m.type === 'image'){
+          div.innerHTML = <img src="${m.url}" alt="img"><div class="cap">${m.title||''}</div>;
+        } else if(m.type === 'video'){
+          div.innerHTML = <video controls src="${m.url}"></video><div class="cap">${m.title||''}</div>;
+        } else if(m.type === 'youtube'){
+          div.innerHTML = <iframe width="100%" height="180" src="https://www.youtube.com/embed/${m.url}" frameborder="0" allowfullscreen></iframe><div class="cap">${m.title||''}</div>;
+        }
+        list.appendChild(div);
+      });
+    }
+
+    $("btnReload").onclick = loadGallery;
+
+    // init
+    await loadBio();
+    await loadGallery();
+  </script></body>
+</html>
